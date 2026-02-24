@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RideNow</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+
+body{
+  background:#eef2ff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.phone{
+  width:380px;
+  height:800px;
+  background:white;
+  border-radius:35px;
+  overflow:hidden;
+  box-shadow:0 25px 60px rgba(0,0,0,0.15);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+
+/* Splash */
+.splash{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,#4f46e5,#6366f1);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-size:30px;
+  font-weight:700;
+  z-index:10;
+  animation:fadeOut 1s ease forwards;
+  animation-delay:2s;
+}
+@keyframes fadeOut{
+  to{opacity:0;visibility:hidden;}
+}
+
+.header{
+  padding:15px;
+  font-weight:600;
+  text-align:center;
+  border-bottom:1px solid #eee;
+}
+
+.map{
+  height:160px;
+  background:linear-gradient(45deg,#dbeafe,#bfdbfe);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:500;
+  color:#1e3a8a;
+}
+
+.screen{
+  flex:1;
+  padding:18px;
+  overflow:auto;
+  display:none;
+}
+.active{display:block;}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:10px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  font-size:14px;
+}
+
+.ride-types .card{
+  padding:15px;
+  border-radius:15px;
+  border:1px solid #ddd;
+  margin-bottom:10px;
+  cursor:pointer;
+}
+.card.selected{
+  border:2px solid #4f46e5;
+  background:#eef2ff;
+}
+
+.price{font-weight:600;margin-top:5px;}
+.small{font-size:13px;color:#666;}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:15px;
+  background:#4f46e5;
+  color:white;
+  font-size:15px;
+  margin-top:10px;
+  cursor:pointer;
+}
+
+.confirm-box{
+  background:#f3f4f6;
+  padding:15px;
+  border-radius:15px;
+  margin-top:10px;
+}
+
+.nav{
+  height:60px;
+  border-top:1px solid #eee;
+  display:flex;
+}
+.nav div{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+<div class="splash">RideNow</div>
+
+<div class="header">RideNow • Raipur</div>
+<div class="map">
+  <div style="text-align:center;">
+    <div style="font-size:20px;font-weight:600;">
+      Hi, <span id="username">Aman</span> 👋
+    </div>
+    <div style="font-size:14px;margin-top:5px;">Raipur, CG</div>
+  </div>
+</div>
+<!-- HOME -->
+<div class="screen active" id="home">
+
+<input id="pickup" value="Marine Drive, Raipur">
+<input id="drop" placeholder="Enter Destination">
+
+<label class="small">Select Date</label>
+<input type="date" id="date">
+
+<label class="small">Select Time</label>
+<input type="time" id="time">
+
+<div class="ride-types">
+<div class="card selected" onclick="selectRide(this,'Mini',220)">
+<strong>Mini</strong>
+<div class="small">Affordable hatchback</div>
+<div class="price">₹220</div>
+</div>
+
+<div class="card" onclick="selectRide(this,'Prime',380)">
+<strong>Prime</strong>
+<div class="small">Sedan comfort ride</div>
+<div class="price">₹380</div>
+</div>
+
+<div class="card" onclick="selectRide(this,'Black',650)">
+<strong>Black</strong>
+<div class="small">Luxury premium ride</div>
+<div class="price">₹650</div>
+</div>
+</div>
+
+<button onclick="confirmRide()">Confirm Booking</button>
+</div>
+
+<!-- CONFIRMATION PAGE -->
+<div class="screen" id="confirmation">
+<h3>Booking Confirmed ✅</h3>
+
+<div class="confirm-box">
+<p><strong>Pickup:</strong> <span id="cPickup"></span></p>
+<p><strong>Drop:</strong> <span id="cDrop"></span></p>
+<p><strong>Date:</strong> <span id="cDate"></span></p>
+<p><strong>Time:</strong> <span id="cTime"></span></p>
+<p><strong>Ride Type:</strong> <span id="cRide"></span></p>
+<p><strong>Total Fare:</strong> ₹<span id="cFare"></span></p>
+</div>
+
+<div class="confirm-box">
+<p><strong>Driver:</strong> <span id="cDriver"></span></p>
+<p><strong>Car Number:</strong> <span id="cCar"></span></p>
+<p><strong>ETA:</strong> 5 mins</p>
+</div>
+
+<button onclick="goHome()">Book Another Ride</button>
+</div>
+
+<div class="nav">
+  <div>Home</div>
+  <div>History</div>
+  <div>Account</div>
+</div>
+
+</div>
+
+<script>
+let selectedRide="Mini";
+let selectedFare=220;
+
+function selectRide(el,name,price){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRide=name;
+  selectedFare=price;
+}
+
+function confirmRide(){
+  const pickup=document.getElementById("pickup").value;
+  const drop=document.getElementById("drop").value;
+  const date=document.getElementById("date").value;
+  const time=document.getElementById("time").value;
+
+  let drivers=[
+    {name:"Aman Verma",car:"CG 04 AB 5621"},
+    {name:"Rohit Sahu",car:"CG 04 XY 8842"},
+    {name:"Imran Khan",car:"CG 04 PQ 3321"}
+  ];
+
+  let random=drivers[Math.floor(Math.random()*drivers.length)];
+
+  document.getElementById("cPickup").innerText=pickup;
+  document.getElementById("cDrop").innerText=drop;
+  document.getElementById("cDate").innerText=date;
+  document.getElementById("cTime").innerText=time;
+  document.getElementById("cRide").innerText=selectedRide;
+  document.getElementById("cFare").innerText=selectedFare;
+  document.getElementById("cDriver").innerText=random.name;
+  document.getElementById("cCar").innerText=random.car;
+
+  document.getElementById("home").classList.remove("active");
+  document.getElementById("confirmation").classList.add("active");
+}
+
+function goHome(){
+  document.getElementById("confirmation").classList.remove("active");
+  document.getElementById("home").classList.add("active");
+}
+</script>
+
+</body>
+</html>
